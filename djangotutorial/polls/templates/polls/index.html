@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poll Index</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f4f6fa;
+            color: #1e293b;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Featured poll card */
+        .featured-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: slideUpFade 0.5s ease-out;
+        }
+
+        .featured-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        .featured-card h3 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .featured-card p {
+            font-size: 1.8rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-vote {
+            display: inline-block;
+            background: white;
+            color: #4c51bf;
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            border-radius: 2rem;
+            text-decoration: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .btn-vote:hover {
+            background: #f8fafc;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Search form */
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 3rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            position: relative;
+            animation: slideUpFade 0.5s ease-out 0.1s both;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            font-size: 1rem;
+            outline: none;
+            background: #f8fafc;
+            transition: background 0.2s ease;
+            padding-right: 3rem;
+        }
+
+        .search-box input:focus {
+            background: #eef2f6;
+        }
+
+        .search-box button {
+            background: #4c51bf;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.75rem 2rem;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+
+        .search-box button:hover {
+            background: #4348a0;
+        }
+
+        .search-box button:active {
+            transform: scale(0.98);
+        }
+
+        /* Inline search spinner (now hidden when skeleton is shown) */
+        .inline-spinner {
+            position: absolute;
+            right: 7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid #4c51bf;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin { 
+            0% { transform: translateY(-50%) rotate(0deg); } 
+            100% { transform: translateY(-50%) rotate(360deg); } 
+        }
+
+        /* Poll header */
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #0f172a;
+            animation: slideUpFade 0.5s ease-out 0.15s both;
+        }
+
+        /* Poll grid */
+        .poll-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        /* Poll card */
+        .poll-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            animation: slideUpFade 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        /* Stagger animation for cards */
+        .poll-card:nth-child(1) { animation-delay: 0.1s; }
+        .poll-card:nth-child(2) { animation-delay: 0.15s; }
+        .poll-card:nth-child(3) { animation-delay: 0.2s; }
+        .poll-card:nth-child(4) { animation-delay: 0.25s; }
+        .poll-card:nth-child(5) { animation-delay: 0.3s; }
+        .poll-card:nth-child(6) { animation-delay: 0.35s; }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .poll-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .poll-card a {
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .poll-card a:hover {
+            color: #4c51bf;
+        }
+
+        /* Category badge */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            align-self: flex-start;
+            background: #e2e8f0;
+            color: #334155;
+            transition: background 0.2s ease;
+        }
+
+        .badge[data-category="Politics"] { background: #fee2e2; color: #991b1b; }
+        .badge[data-category="Sports"] { background: #dcfce7; color: #166534; }
+        .badge[data-category="Technology"] { background: #dbeafe; color: #1e40af; }
+        .badge[data-category="Entertainment"] { background: #fef9c3; color: #854d0e; }
+        .badge[data-category="Health"] { background: #f1f5f9; color: #0f172a; }
+
+        /* Vote button inside cards */
+        .card-vote {
+            background: #f1f5f9;
+            color: #334155;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.6rem 1.2rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            margin-top: auto;
+            width: fit-content;
+        }
+
+        .card-vote:hover {
+            background: #4c51bf;
+            color: white;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 1.5rem;
+            color: #64748b;
+            font-size: 1.1rem;
+            animation: slideUpFade 0.5s ease-out;
+        }
+
+        /* Loader overlay (full page) */
+        #loader-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(2px);
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #4c51bf;
+            border-radius: 50%;
+            animation: spin 1s linear infinite, pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Skeleton loader for cards */
+        .skeleton-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skeleton-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .skeleton-line {
+            height: 1.2rem;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 1rem;
+        }
+
+        .skeleton-line.short {
+            width: 60%;
+        }
+
+        .skeleton-line.medium {
+            width: 80%;
+        }
+
+        .skeleton-line.long {
+            width: 100%;
+        }
+
+        .skeleton-badge {
+            width: 80px;
+            height: 1.8rem;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .skeleton-button {
+            width: 100px;
+            height: 2.5rem;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .featured-card p {
+                font-size: 1.4rem;
+            }
+            .search-box {
+                flex-direction: column;
+                background: transparent;
+                box-shadow: none;
+                padding: 0;
+                gap: 0.75rem;
+            }
+            .search-box input, .search-box button {
+                width: 100%;
+            }
+            .inline-spinner {
+                right: 1rem;
+                top: 3rem;
+            }
+            .poll-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loader-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="container">
+        {% if poll_of_the_day %}
+        <div class="featured-card">
+            <h3>🌟 Poll of the Day</h3>
+            <p><strong>{{ poll_of_the_day.question_text }}</strong></p>
+            <a href="{% url 'polls:detail' poll_of_the_day.id %}" class="btn-vote">Vote Now →</a>
+        </div>
+        {% endif %}
+
+        <form method="get" action="{% url 'polls:index' %}" class="search-box" id="searchForm">
+            <input type="text" name="q" placeholder="Search for topics..." value="{{ request.GET.q }}" aria-label="Search polls" id="searchInput">
+            <button type="submit">🔍 Search</button>
+            <div class="inline-spinner" id="inlineSpinner"></div>
+        </form>
+
+        <h1 id="pollHeading">Active Polls</h1>
+
+        <div id="pollContainer">
+            {% if latest_question_list %}
+            <ul class="poll-grid">
+                {% for question in latest_question_list %}
+                <li class="poll-card">
+                    <a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a>
+                    <span class="badge" data-category="{{ question.get_category_display }}">{{ question.get_category_display }}</span>
+                    <a href="{% url 'polls:detail' question.id %}" class="card-vote">Vote →</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-state">
+                <p>No polls match your search. Try a different keyword!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const searchForm = document.getElementById('searchForm');
+            const searchInput = document.getElementById('searchInput');
+            const pollContainer = document.getElementById('pollContainer');
+            const pollHeading = document.getElementById('pollHeading');
+            const loaderOverlay = document.getElementById('loader-overlay');
+            const inlineSpinner = document.getElementById('inlineSpinner');
+
+            // Debounce function
+            function debounce(func, delay) {
+                let timeoutId;
+                return function(...args) {
+                    clearTimeout(timeoutId);
+                    timeoutId = setTimeout(() => func.apply(this, args), delay);
+                };
+            }
+
+            // Show skeleton loader in the poll container
+            function showSkeletonLoader() {
+                const skeletonCount = 6; // Number of skeleton cards to show
+                let skeletonHtml = '<div class="skeleton-grid">';
+                for (let i = 0; i < skeletonCount; i++) {
+                    skeletonHtml += `
+                        <div class="skeleton-card">
+                            <div class="skeleton-line long"></div>
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-button"></div>
+                        </div>
+                    `;
+                }
+                skeletonHtml += '</div>';
+                pollContainer.innerHTML = skeletonHtml;
+            }
+
+            // Function to update poll results from HTML response
+            function updatePollResults(htmlString) {
+                // Create a temporary DOM element to parse the returned HTML
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = htmlString;
+
+                // Extract the new poll container content and heading
+                const newContainer = tempDiv.querySelector('#pollContainer');
+                const newHeading = tempDiv.querySelector('#pollHeading');
+
+                if (newContainer) {
+                    pollContainer.innerHTML = newContainer.innerHTML;
+                    // Re-apply animation by removing and adding class? Cards already have animation via CSS.
+                }
+                if (newHeading) {
+                    pollHeading.innerText = newHeading.innerText;
+                }
+            }
+
+            // Function to perform the search (AJAX)
+            function performSearch(query, showFullLoader = false) {
+                if (showFullLoader) {
+                    loaderOverlay.style.display = 'flex';
+                    // Hide any skeleton/inline spinner because full overlay is shown
+                    inlineSpinner.style.display = 'none';
+                } else {
+                    // Show skeleton loader and hide inline spinner
+                    showSkeletonLoader();
+                    inlineSpinner.style.display = 'none';
+                }
+
+                // Build URL with query parameter
+                const url = new URL(window.location.href);
+                url.searchParams.set('q', query);
+
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.text())
+                .then(html => {
+                    updatePollResults(html);
+                })
+                .catch(error => {
+                    console.error('Search failed:', error);
+                    // Optionally show an error message
+                })
+                .finally(() => {
+                    loaderOverlay.style.display = 'none';
+                    // Inline spinner stays hidden; skeleton is replaced by actual results
+                });
+            }
+
+            // Handle form submission (explicit search)
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault(); // Prevent full page reload
+                const query = searchInput.value;
+                performSearch(query, true); // Show full loader
+            });
+
+            // Handle live search with debounce
+            const debouncedSearch = debounce(function() {
+                const query = searchInput.value;
+                // If query is empty, we could load all polls, but we'll let the server handle it
+                performSearch(query, false); // Show skeleton loader
+            }, 400); // Slightly longer debounce to reduce requests
+
+            searchInput.addEventListener('input', debouncedSearch);
+
+            // If there's already a query in the URL on page load, the results are already there
+            // No extra action needed.
+        })();
+    </script>
+</body>
+</html>
